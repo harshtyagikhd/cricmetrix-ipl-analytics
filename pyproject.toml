@@ -1,0 +1,22 @@
+[project]
+name = "ipl-player-performance-analytics"
+version = "1.0.0"
+description = "Enterprise-grade IPL batting and bowling analytics pipeline, Oracle SQL star schema, Power BI semantic model, and multi-page performance dashboard."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "duckdb>=1.1.0",
+    "pandas>=2.2.0",
+    "plotly>=5.24.0",
+    "pyarrow>=17.0.0",
+    "streamlit>=1.55.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

@@ -1,0 +1,6 @@
+player_id,player_name,display_name,matches_played,innings_batted,not_outs,pipeline_runs,official_runs,runs_delta,pipeline_avg,official_avg,avg_delta,pipeline_sr,official_sr,sr_delta,pipeline_wickets,official_wickets,wickets_delta,pipeline_economy,official_economy,reconciliation_status
+ba607b88,V Kohli,Virat Kohli,282,275,44,9336,9336,0,40.42,40.42,0.0,134.8,134.8,0.0,4,4,0,8.8,8.8,PASS
+740742ef,RG Sharma,Rohit Sharma,281,276,31,7329,7329,0,29.91,29.91,0.0,132.92,132.92,0.0,15,15,0,8.02,8.02,PASS
+4a8a2e3b,MS Dhoni,MS Dhoni,277,241,99,5439,5439,0,38.3,38.3,0.0,137.45,137.45,0.0,0,0,0,,,PASS
+dcce6f09,DA Warner,David Warner,184,184,22,6565,6565,0,40.52,40.52,0.0,139.77,139.77,0.0,0,0,0,12.0,12.0,PASS
+462411b3,JJ Bumrah,Jasprit Bumrah,158,30,22,75,75,0,9.38,9.38,0.0,87.21,87.21,0.0,187,187,0,7.34,7.34,PASS

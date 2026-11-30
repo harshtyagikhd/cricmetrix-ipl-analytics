@@ -1,0 +1,76 @@
+{
+  "ingest": {
+    "source_zip": "C:\\Users\\hp\\.gemini\\antigravity\\scratch\\ipl-player-performance-analytics\\data\\raw\\ipl_csv2.zip",
+    "info_files_parsed": 1243,
+    "raw_deliveries_rows": 295732,
+    "super_over_rows": 175,
+    "regular_innings_rows": 295557,
+    "unique_players_in_registry": 967,
+    "unique_venues_in_registry": 41,
+    "missing_ball_notation_rows": 0
+  },
+  "transform": {
+    "raw_deliveries_input": 295732,
+    "missing_ball_rows_quarantined": 0,
+    "super_over_rows_excluded": 175,
+    "regular_deliveries_loaded": 295557,
+    "total_matches": 1243,
+    "total_seasons": 19,
+    "total_players": 964,
+    "total_canonical_teams": 15,
+    "retired_hurt_events": 19,
+    "retired_out_events": 6,
+    "non_boundary_fours_sixes": 29
+  },
+  "dq_checks": [
+    {
+      "check_id": "DQ-01",
+      "rule": "No Super Overs in FACT_DELIVERIES (innings_num IN {1, 2})",
+      "observed": 0,
+      "expected": 0,
+      "status": "PASS"
+    },
+    {
+      "check_id": "DQ-02",
+      "rule": "Referential integrity: 0 orphan match_id in FACT_DELIVERIES",
+      "observed": 0,
+      "expected": 0,
+      "status": "PASS"
+    },
+    {
+      "check_id": "DQ-03",
+      "rule": "Referential integrity: 0 orphan striker_id / bowler_id in FACT_DELIVERIES",
+      "observed": 0,
+      "expected": 0,
+      "status": "PASS"
+    },
+    {
+      "check_id": "DQ-04",
+      "rule": "Non-negative runs_off_bat, wides, noballs, byes, legbyes",
+      "observed": 0,
+      "expected": 0,
+      "status": "PASS"
+    },
+    {
+      "check_id": "DQ-05",
+      "rule": "Zero-dismissal batters preserve NULL batting_avg (no 0.00 coercion)",
+      "observed": 0,
+      "expected": 0,
+      "status": "PASS"
+    },
+    {
+      "check_id": "DQ-06",
+      "rule": "Valid over range (0 <= over_num <= 19) in regular T20 innings",
+      "observed": 0,
+      "expected": 0,
+      "status": "PASS"
+    }
+  ],
+  "sql_parity": {
+    "engine_version": "v2.0.1",
+    "players_checked": 5,
+    "max_runs_delta": 0,
+    "max_wickets_delta": 0,
+    "status": "PASS"
+  }
+}

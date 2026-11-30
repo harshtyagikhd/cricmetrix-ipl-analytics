@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+data/raw/*.zip
+logs/
+.DS_Store
+data/visitor_profile.json
+data/visitor_avatar.*

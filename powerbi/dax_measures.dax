@@ -1,0 +1,204 @@
+// ============================================================================
+// File:        dax_measures.dax
+// Model:       IPL_Player_Performance Semantic Model (Star Schema)
+// Standards:   - Always use DIVIDE() for safe zero/NULL handling
+//              - Never coerce undefined averages to 0 (return BLANK())
+//              - Regular innings only (FACT_DELIVERIES[innings_num] IN {1, 2})
+// ============================================================================
+
+// ----------------------------------------------------------------------------
+// 1. BATTING MEASURES (Active relationship: DIM_PLAYER[player_id] -> FACT_DELIVERIES[striker_id])
+// ----------------------------------------------------------------------------
+
+[Matches Played] =
+DISTINCTCOUNT ( FACT_MATCH_APPEARANCES[match_id] )
+
+[Innings Batted] =
+VAR FacedInnings =
+    SUMMARIZE (
+        FACT_DELIVERIES,
+        FACT_DELIVERIES[match_id],
+        FACT_DELIVERIES[innings_num],
+        FACT_DELIVERIES[striker_id]
+    )
+VAR DismissedInnings =
+    CALCULATETABLE (
+        SUMMARIZE (
+            FACT_DELIVERIES,
+            FACT_DELIVERIES[match_id],
+            FACT_DELIVERIES[innings_num],
+            FACT_DELIVERIES[player_dismissed_id]
+        ),
+        USERELATIONSHIP ( DIM_PLAYER[player_id], FACT_DELIVERIES[player_dismissed_id] ),
+        NOT ISBLANK ( FACT_DELIVERIES[player_dismissed_id] )
+    )
+RETURN
+COUNTROWS (
+    DISTINCT (
+        UNION (
+            SELECTCOLUMNS ( FacedInnings, "M", FACT_DELIVERIES[match_id], "I", FACT_DELIVERIES[innings_num] ),
+            SELECTCOLUMNS ( DismissedInnings, "M", FACT_DELIVERIES[match_id], "I", FACT_DELIVERIES[innings_num] )
+        )
+    )
+)
+
+[Total Runs] =
+SUM ( FACT_DELIVERIES[runs_off_bat] )
+
+[Balls Faced] =
+CALCULATE (
+    COUNTROWS ( FACT_DELIVERIES ),
+    FACT_DELIVERIES[is_batter_ball] = 1
+)
+
+[Dismissals] =
+CALCULATE (
+    COUNTROWS ( FACT_DELIVERIES ),
+    USERELATIONSHIP ( DIM_PLAYER[player_id], FACT_DELIVERIES[player_dismissed_id] ),
+    NOT ISBLANK ( FACT_DELIVERIES[player_dismissed_id] ),
+    FACT_DELIVERIES[wicket_type] <> "retired hurt"
+)
+
+[Not Outs] =
+MAX ( 0, [Innings Batted] - [Dismissals] )
+
+[Batting Average] =
+DIVIDE ( [Total Runs], [Dismissals], BLANK () )
+
+[Batting Strike Rate] =
+DIVIDE ( [Total Runs] * 100, [Balls Faced], BLANK () )
+
+[Fours] =
+CALCULATE (
+    COUNTROWS ( FACT_DELIVERIES ),
+    FACT_DELIVERIES[runs_off_bat] = 4,
+    FACT_DELIVERIES[is_non_boundary] = 0
+)
+
+[Sixes] =
+CALCULATE (
+    COUNTROWS ( FACT_DELIVERIES ),
+    FACT_DELIVERIES[runs_off_bat] = 6,
+    FACT_DELIVERIES[is_non_boundary] = 0
+)
+
+[Boundary Runs %] =
+DIVIDE ( ( [Fours] * 4 + [Sixes] * 6 ) * 100, [Total Runs], BLANK () )
+
+[Dot Ball % (Batting)] =
+VAR DotBalls =
+    CALCULATE (
+        COUNTROWS ( FACT_DELIVERIES ),
+        FACT_DELIVERIES[runs_off_bat] = 0,
+        FACT_DELIVERIES[is_batter_ball] = 1
+    )
+RETURN
+DIVIDE ( DotBalls * 100, [Balls Faced], BLANK () )
+
+[Highest Score] =
+MAXX (
+    SUMMARIZE (
+        FACT_DELIVERIES,
+        FACT_DELIVERIES[match_id],
+        FACT_DELIVERIES[innings_num],
+        "InnRuns", SUM ( FACT_DELIVERIES[runs_off_bat] )
+    ),
+    [InnRuns]
+)
+
+// ----------------------------------------------------------------------------
+// 2. BOWLING MEASURES (Inactive relationship activated via USERELATIONSHIP)
+// ----------------------------------------------------------------------------
+
+[Legal Balls Bowled] =
+CALCULATE (
+    COUNTROWS ( FACT_DELIVERIES ),
+    USERELATIONSHIP ( DIM_PLAYER[player_id], FACT_DELIVERIES[bowler_id] ),
+    FACT_DELIVERIES[is_legal_ball] = 1
+)
+
+[Overs Bowled] =
+VAR Balls = [Legal Balls Bowled]
+RETURN
+IF (
+    ISBLANK ( Balls ) || Balls = 0,
+    BLANK (),
+    FORMAT ( QUOTIENT ( Balls, 6 ), "0" ) & "." & FORMAT ( MOD ( Balls, 6 ), "0" )
+)
+
+[Runs Conceded] =
+CALCULATE (
+    SUMX (
+        FACT_DELIVERIES,
+        FACT_DELIVERIES[runs_off_bat] + FACT_DELIVERIES[wides] + FACT_DELIVERIES[noballs]
+    ),
+    USERELATIONSHIP ( DIM_PLAYER[player_id], FACT_DELIVERIES[bowler_id] )
+)
+
+[Wickets] =
+CALCULATE (
+    COUNTROWS ( FACT_DELIVERIES ),
+    USERELATIONSHIP ( DIM_PLAYER[player_id], FACT_DELIVERIES[bowler_id] ),
+    FACT_DELIVERIES[is_bowler_wicket] = 1
+)
+
+[Economy Rate] =
+DIVIDE ( [Runs Conceded], DIVIDE ( [Legal Balls Bowled], 6 ), BLANK () )
+
+[Bowling Average] =
+DIVIDE ( [Runs Conceded], [Wickets], BLANK () )
+
+[Bowling Strike Rate] =
+DIVIDE ( [Legal Balls Bowled], [Wickets], BLANK () )
+
+// ----------------------------------------------------------------------------
+// 3. TIES-AWARE RANKING MEASURES (Season Context)
+// ----------------------------------------------------------------------------
+
+[Season Batting Rank (Dense)] =
+IF (
+    [Balls Faced] >= 100,
+    RANKX (
+        FILTER (
+            ALLSELECTED ( DIM_PLAYER[player_id], DIM_PLAYER[player_name] ),
+            [Balls Faced] >= 100
+        ),
+        [Total Runs],
+        ,
+        DESC,
+        DENSE
+    ),
+    BLANK ()
+)
+
+[Season Bowling Rank (Dense)] =
+IF (
+    [Legal Balls Bowled] >= 120,
+    RANKX (
+        FILTER (
+            ALLSELECTED ( DIM_PLAYER[player_id], DIM_PLAYER[player_name] ),
+            [Legal Balls Bowled] >= 120
+        ),
+        [Wickets],
+        ,
+        DESC,
+        DENSE
+    ),
+    BLANK ()
+)
+
+// ----------------------------------------------------------------------------
+// 4. PLAYER COMPARISON CARD DELTAS (Used with disconnected Comparison Player Slicer)
+// ----------------------------------------------------------------------------
+
+[Runs YoY Delta %] =
+VAR CurrentSeasonRuns = [Total Runs]
+VAR PrevSeasonYear = SELECTEDVALUE ( DIM_SEASON[season_year] ) - 1
+VAR PrevSeasonRuns =
+    CALCULATE (
+        [Total Runs],
+        REMOVEFILTERS ( DIM_SEASON ),
+        DIM_SEASON[season_year] = PrevSeasonYear
+    )
+RETURN
+DIVIDE ( CurrentSeasonRuns - PrevSeasonRuns, PrevSeasonRuns, BLANK () )

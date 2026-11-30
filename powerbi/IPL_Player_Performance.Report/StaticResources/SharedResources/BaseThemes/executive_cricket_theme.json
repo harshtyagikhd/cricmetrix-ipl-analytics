@@ -1,0 +1,53 @@
+{
+  "name": "Executive Cricket Analytics",
+  "dataColors": [
+    "#0F2744",
+    "#B45309",
+    "#0F766E",
+    "#475569",
+    "#1D4ED8",
+    "#9F1239",
+    "#64748B",
+    "#CA8A04"
+  ],
+  "background": "#F8FAFC",
+  "foreground": "#0F172A",
+  "tableAccent": "#0F2744",
+  "good": "#0F766E",
+  "neutral": "#64748B",
+  "bad": "#B91C1C",
+  "maximum": "#0F2744",
+  "center": "#CBD5E1",
+  "minimum": "#B45309",
+  "textClasses": {
+    "callout": {
+      "fontSize": 28,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#0F172A"
+    },
+    "title": {
+      "fontSize": 13,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#0F2744"
+    },
+    "header": {
+      "fontSize": 11,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#334155"
+    },
+    "label": {
+      "fontSize": 10,
+      "fontFace": "Segoe UI",
+      "color": "#475569"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [{ "color": { "solid": { "color": "#FFFFFF" } }, "transparency": 0 }],
+        "border": [{ "show": true, "color": { "solid": { "color": "#E2E8F0" } }, "radius": 4 }],
+        "dropShadow": [{ "show": false }]
+      }
+    }
+  }
+}
